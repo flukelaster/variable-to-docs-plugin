@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variable → Docs</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: Inter, -apple-system, sans-serif;
+  font-size: 12px;
+  color: #1a1a1a;
+  background: #fff;
+  padding: 16px;
+  line-height: 1.4;
+}
+
+/* ── Header ── */
+.plugin-header {
+  background: linear-gradient(135deg, #2563EB, #1E40AF);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  color: white;
+}
+.plugin-header h2 { font-size: 14px; font-weight: 700; }
+.plugin-header p  { font-size: 11px; opacity: 0.8; margin-top: 3px; }
+
+/* ── Fields ── */
+.field { margin-bottom: 13px; }
+label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #444;
+  margin-bottom: 4px;
+}
+select {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  font-size: 12px;
+  font-family: inherit;
+  background: #fafafa;
+  color: #1a1a1a;
+  outline: none;
+  transition: border-color 0.15s;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+select:focus { border-color: #2563EB; background: #fff; }
+.hint { font-size: 10px; color: #aaa; margin-top: 3px; }
+
+/* ── Collection card ── */
+.collection-info {
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  display: none;
+}
+.collection-info.visible { display: block; }
+.collection-info .ci-name { font-weight: 700; font-size: 13px; color: #1D4ED8; }
+.collection-info .ci-meta { font-size: 10px; color: #666; margin-top: 3px; }
+
+/* ── Type badges ── */
+.type-badges { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+.badge {
+  font-size: 10px; font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 99px;
+}
+.badge.color  { background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; }
+.badge.number { background: #F0FDF4; color: #16A34A; border: 1px solid #86EFAC; }
+.badge.type   { background: #FDF4FF; color: #9333EA; border: 1px solid #D8B4FE; }
+
+/* ── Type filter checkboxes ── */
+.type-filter { margin-bottom: 13px; display: none; }
+.type-filter.visible { display: block; }
+.type-filter label { font-size: 11px; font-weight: 600; color: #444; margin-bottom: 6px; display: block; }
+.check-row { display: flex; flex-direction: column; gap: 5px; }
+.check-item {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 11px; color: #333; cursor: pointer;
+  padding: 5px 8px; border-radius: 6px;
+  border: 1px solid transparent;
+  transition: background 0.1s;
+}
+.check-item:hover { background: #f5f5f5; }
+.check-item input[type="checkbox"] { width: 13px; height: 13px; accent-color: #2563EB; cursor: pointer; margin: 0; }
+.check-item .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dot-color  { background: #2563EB; }
+.dot-number { background: #16A34A; }
+.dot-type   { background: #9333EA; }
+.check-item .count { margin-left: auto; font-size: 10px; color: #aaa; }
+
+/* ── Columns slider ── */
+.slider-row { display: flex; align-items: center; gap: 10px; }
+input[type="range"] { flex: 1; height: 4px; accent-color: #2563EB; cursor: pointer; }
+.slider-val {
+  width: 28px; text-align: center;
+  font-size: 12px; font-weight: 700; color: #2563EB;
+}
+
+/* ── Divider ── */
+.divider { height: 1px; background: #f0f0f0; margin: 14px 0; }
+
+/* ── Button ── */
+#btn-generate {
+  width: 100%;
+  padding: 11px;
+  background: #2563EB;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+  letter-spacing: 0.01em;
+}
+#btn-generate:hover:not(:disabled) { background: #1D4ED8; }
+#btn-generate:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ── Status ── */
+.status {
+  margin-top: 14px;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 11px;
+  display: none;
+}
+.status.visible { display: block; }
+.status.info    { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+.status.success { background: #E9F6E8; color: #1A8115; border: 1px solid #A6D9A3; }
+.status.error   { background: #FCE9E9; color: #B61E1E; border: 1px solid #F4A8A8; }
+
+/* ── Stats ── */
+.stats { display: none; gap: 8px; margin-top: 12px; }
+.stats.visible { display: flex; }
+.stat {
+  flex: 1; text-align: center;
+  background: #f4f8ff;
+  border: 1px solid #BFDBFE;
+  border-radius: 8px;
+  padding: 8px 4px;
+}
+.stat .n { font-size: 20px; font-weight: 800; color: #2563EB; }
+.stat .l { font-size: 10px; color: #666; margin-top: 2px; }
+
+.hidden { display: none; }
+
+/* ── Empty state ── */
+.empty { text-align: center; padding: 32px 16px; color: #aaa; font-size: 11px; }
+.empty .icon { font-size: 28px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<div class="plugin-header">
+  <h2>Variable → Docs</h2>
+  <p>Generate token documentation from Figma Variables</p>
+</div>
+
+<div id="empty-state" class="empty">
+  <div class="icon">⏳</div>
+  Loading collections…
+</div>
+
+<div id="main-ui" class="hidden">
+
+  <!-- Collection -->
+  <div class="field">
+    <label>Collection</label>
+    <select id="sel-collection" title="Collection" aria-label="Collection"></select>
+  </div>
+
+  <!-- Collection info card -->
+  <div id="collection-info" class="collection-info">
+    <div class="ci-name" id="ci-name">—</div>
+    <div class="ci-meta" id="ci-meta">—</div>
+    <div class="type-badges" id="ci-badges"></div>
+  </div>
+
+  <!-- Type filter -->
+  <div class="type-filter" id="type-filter">
+    <label>Include sections</label>
+    <div class="check-row" id="check-row"></div>
+  </div>
+
+  <!-- Columns -->
+  <div class="field">
+    <label>Columns per row</label>
+    <div class="slider-row">
+      <input type="range" id="slider-cols" min="1" max="12" value="8" step="1" title="Columns per row" aria-label="Columns per row">
+      <div class="slider-val" id="val-cols">8</div>
+    </div>
+    <div class="hint">Groups displayed per row (applies to all sections)</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <button id="btn-generate" type="button">Generate Docs</button>
+
+  <div id="status" class="status info">
+    <span id="status-msg">Ready</span>
+  </div>
+
+  <div id="stats" class="stats">
+    <div class="stat"><div class="n" id="s-groups">0</div><div class="l">Groups</div></div>
+    <div class="stat"><div class="n" id="s-vars">0</div><div class="l">Variables</div></div>
+  </div>
+
+</div><!-- /main-ui -->
+
+<script>
+const $ = id => document.getElementById(id);
+
+let collections = [];
+let selectedCollection = null;
+
+// ─── Messages from plugin ─────────────────────────────────────────────────────
+window.onmessage = ({ data: { pluginMessage: msg } }) => {
+  if (!msg) return;
+  switch (msg.type) {
+    case 'init':
+      collections = msg.collections;
+      buildCollectionList(collections);
+      $('empty-state').classList.add('hidden');
+      $('main-ui').classList.remove('hidden');
+      break;
+    case 'progress':
+      showStatus('info', '\u23F3 ' + msg.message);
+      break;
+    case 'done':
+      setRunning(false);
+      $('s-groups').textContent = msg.groupCount;
+      $('s-vars').textContent = msg.varCount;
+      $('stats').classList.add('visible');
+      showStatus('success', '\u2713 Done \u2014 ' + msg.groupCount + ' groups, ' + msg.varCount + ' variables');
+      break;
+    case 'error':
+      setRunning(false);
+      showStatus('error', '\u2717 ' + msg.message);
+      break;
+  }
+};
+
+// ─── Build collection dropdown ────────────────────────────────────────────────
+function buildCollectionList(cols) {
+  const sel = $('sel-collection');
+  sel.innerHTML = '';
+  for (const c of cols) {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = c.name + '  (' + c.varCount + ' vars)';
+    sel.appendChild(opt);
+  }
+  onCollectionChange();
+}
+
+function onCollectionChange() {
+  const id = $('sel-collection').value;
+  selectedCollection = collections.find(c => c.id === id);
+  if (!selectedCollection) return;
+
+  $('ci-name').textContent = selectedCollection.name;
+  $('ci-meta').textContent =
+    selectedCollection.varCount + ' variables  \u00b7  ' + selectedCollection.modes.length + ' mode(s)';
+
+  // Type badges
+  const badges = $('ci-badges');
+  badges.innerHTML = '';
+  if (selectedCollection.colorCount)  badges.appendChild(makeBadge(selectedCollection.colorCount + ' colors', 'color'));
+  if (selectedCollection.floatCount)  badges.appendChild(makeBadge(selectedCollection.floatCount + ' numbers', 'number'));
+  if (selectedCollection.stringCount) badges.appendChild(makeBadge(selectedCollection.stringCount + ' typefaces', 'type'));
+
+  $('collection-info').classList.add('visible');
+
+  // Type filter checkboxes — only show types that exist
+  const checkRow = $('check-row');
+  checkRow.innerHTML = '';
+  const types = [
+    { id: 'chk-color',  label: 'Colors',     cls: 'dot-color',  count: selectedCollection.colorCount  },
+    { id: 'chk-number', label: 'Numbers',     cls: 'dot-number', count: selectedCollection.floatCount  },
+    { id: 'chk-type',   label: 'Typefaces',   cls: 'dot-type',   count: selectedCollection.stringCount },
+  ];
+  let visibleCount = 0;
+  for (const t of types) {
+    if (!t.count) continue;
+    visibleCount++;
+    const item = document.createElement('label');
+    item.className = 'check-item';
+    item.innerHTML =
+      '<input type="checkbox" id="' + t.id + '" checked>' +
+      '<span class="dot ' + t.cls + '"></span>' +
+      t.label +
+      '<span class="count">' + t.count + '</span>';
+    checkRow.appendChild(item);
+  }
+  $('type-filter').classList.toggle('visible', visibleCount > 1);
+}
+
+function makeBadge(text, cls) {
+  const b = document.createElement('span');
+  b.className = 'badge ' + cls;
+  b.textContent = text;
+  return b;
+}
+
+$('sel-collection').onchange = onCollectionChange;
+
+// ─── Columns slider ───────────────────────────────────────────────────────────
+$('slider-cols').oninput = () => {
+  $('val-cols').textContent = $('slider-cols').value;
+};
+
+// ─── Generate button ──────────────────────────────────────────────────────────
+$('btn-generate').onclick = () => {
+  if (!selectedCollection) return;
+  setRunning(true);
+  $('stats').classList.remove('visible');
+  showStatus('info', '\u23F3 Generating\u2026');
+
+  const chkColor  = document.getElementById('chk-color');
+  const chkNumber = document.getElementById('chk-number');
+  const chkType   = document.getElementById('chk-type');
+
+  parent.postMessage({
+    pluginMessage: {
+      type: 'generate',
+      collectionId: selectedCollection.id,
+      collectionName: selectedCollection.name,
+      modes: selectedCollection.modes,
+      columnsPerRow: parseInt($('slider-cols').value),
+      includeColor:  !chkColor  || chkColor.checked,
+      includeFloat:  !chkNumber || chkNumber.checked,
+      includeString: !chkType   || chkType.checked,
+    }
+  }, '*');
+};
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+function setRunning(running) {
+  $('btn-generate').disabled = running;
+  $('btn-generate').textContent = running ? 'Generating\u2026' : 'Generate Docs';
+}
+
+function showStatus(type, msg) {
+  const el = $('status');
+  el.className = 'status visible ' + type;
+  $('status-msg').textContent = msg;
+}
+
+// Boot
+parent.postMessage({ pluginMessage: { type: 'ready' } }, '*');
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "Variable → Color Docs",
+  "id": "variable-to-docs-plugin",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"]
+}
